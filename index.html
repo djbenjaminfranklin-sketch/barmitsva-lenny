@@ -80,6 +80,16 @@
   .mot-carte span { display:block; margin-top:8px; font-size:14px; color:var(--neon); letter-spacing:.04em; }
   .mot-carte.nouveau { border-color:var(--neon); }
   .mur-vide { text-align:center; color:var(--doux); }
+  .lecteur { position:fixed; z-index:50; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px;
+    padding:8px 16px 8px 8px; border-radius:999px; background:rgba(15,15,18,.88); border:1px solid #3a3a42; color:var(--texte);
+    font:500 15px 'Jost',sans-serif; cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 6px 24px rgba(0,0,0,.5); }
+  .lecteur .rond { width:40px; height:40px; border-radius:50%; background:var(--neon); color:#0b0b0c; display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px rgba(244,255,58,.45); }
+  .lecteur svg { width:18px; height:18px; }
+  .lecteur .barres { display:none; gap:3px; align-items:flex-end; height:16px; }
+  .lecteur.joue .barres { display:flex; }
+  .lecteur .barres i { width:3px; background:var(--neon); border-radius:2px; animation:eq 1s ease-in-out infinite; }
+  .lecteur .barres i:nth-child(2) { animation-delay:.2s; } .lecteur .barres i:nth-child(3) { animation-delay:.4s; }
+  @keyframes eq { 0%,100% { height:4px; } 50% { height:16px; } }
 </style>
 </head>
 <body>
@@ -154,6 +164,12 @@
   </section>
 </main>
 
+<audio id="musique" src="musique.m4a" preload="none" loop></audio>
+<button type="button" class="lecteur" id="lecteur" aria-label="Lancer la musique">
+  <span class="rond" id="icone"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+  <span id="lecteur-texte">Musique</span>
+  <span class="barres"><i></i><i></i><i></i></span>
+</button>
 <script>
 const SUPABASE = 'https://dkjmpccdspvtwcxivwyo.supabase.co';
 const CLE = 'sb_publishable_WVtn8bRL4FqHxlnAcbNMiA_lQz3Qfss';
@@ -258,6 +274,12 @@ async function chargerMots() {
 }
 chargerMots();
 setInterval(chargerMots, 60000);
+const musique = $('#musique'), lecteur = $('#lecteur');
+const ICONE_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const ICONE_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+lecteur.addEventListener('click', () => { if (musique.paused) musique.play().catch(()=>{}); else musique.pause(); });
+musique.addEventListener('play', () => { lecteur.classList.add('joue'); $('#icone').innerHTML = ICONE_PAUSE; $('#lecteur-texte').textContent = 'Pause'; lecteur.setAttribute('aria-label','Mettre la musique en pause'); });
+musique.addEventListener('pause', () => { lecteur.classList.remove('joue'); $('#icone').innerHTML = ICONE_PLAY; $('#lecteur-texte').textContent = 'Musique'; lecteur.setAttribute('aria-label','Lancer la musique'); });
 </script>
 </body>
 </html>
