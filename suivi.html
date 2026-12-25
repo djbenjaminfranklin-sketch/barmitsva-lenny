@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Bar mitsva de Lenny</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --fond:#0b0b0c; --carte:#16161a; --ligne:#2a2a30; --texte:#f2f2f2; --doux:#a9a9b2; --neon:#f4ff3a; --wa:#25d366; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Jost',system-ui,sans-serif; background:var(--fond); color:var(--texte); }
+  .page { max-width:960px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:26px; font-weight:600; margin-bottom:4px; }
+  h2 { font-size:20px; font-weight:600; margin:34px 0 12px; }
+  .sous { color:var(--doux); margin-bottom:22px; }
+  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:18px; padding:20px; }
+  input, textarea, select { font:inherit; font-size:17px; width:100%; padding:14px; border-radius:12px; border:1px solid var(--ligne); background:#0f0f12; color:var(--texte); }
+  textarea { min-height:120px; resize:vertical; }
+  button { font:inherit; cursor:pointer; }
+  .btn { margin-top:12px; width:100%; padding:14px; border:none; border-radius:12px; font-weight:600; font-size:17px; background:var(--neon); color:#0b0b0c; }
+  .onglets { display:flex; gap:8px; margin:6px 0 20px; }
+  .onglet { padding:10px 18px; border-radius:999px; border:1px solid var(--ligne); background:#0f0f12; color:var(--texte); font-weight:500; }
+  .onglet.actif { background:var(--neon); color:#0b0b0c; border-color:var(--neon); }
+  .totaux { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+  .tot { background:var(--carte); border:1px solid var(--ligne); border-radius:16px; padding:16px; text-align:center; }
+  .tot b { display:block; font-size:34px; font-weight:600; }
+  .tot span { color:var(--doux); font-size:14px; }
+  .tot.fort { border-color:var(--neon); }
+  .barre { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
+  .filtre { padding:9px 14px; border-radius:999px; border:1px solid var(--ligne); background:#0f0f12; color:var(--texte); }
+  .filtre.actif { border-color:var(--neon); color:var(--neon); }
+  .export { margin-left:auto; padding:9px 14px; border-radius:999px; border:1px solid var(--neon); background:transparent; color:var(--neon); }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--ligne); vertical-align:top; }
+  th { color:var(--doux); font-weight:500; font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+  td.n { text-align:center; }
+  .oui { color:var(--neon); } .non { color:var(--doux); }
+  .mot { color:var(--doux); font-size:14px; margin-top:4px; }
+  .tel { color:var(--doux); font-size:14px; }
+  .tel a { color:var(--wa); text-decoration:none; }
+  .doublon td { opacity:.4; text-decoration:line-through; }
+  .suppr { background:none; border:none; color:#77777f; font-size:18px; }
+  .vide { text-align:center; color:var(--doux); padding:30px; }
+  .dest { display:grid; gap:10px; margin-top:16px; }
+  .dest-ligne { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:#0f0f12; border:1px solid var(--ligne); border-radius:12px; }
+  .dest-ligne.fait { opacity:.45; }
+  .wa { padding:10px 16px; border-radius:999px; border:none; background:var(--wa); color:#04210f; font-weight:600; white-space:nowrap; text-decoration:none; }
+  .compteur { color:var(--doux); margin-top:12px; }
+  .ligne-btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .ligne-btns button { padding:10px 16px; border-radius:999px; border:1px solid var(--ligne); background:#0f0f12; color:var(--texte); }
+  @media (max-width:640px) { .totaux { grid-template-columns:repeat(2,1fr); } th.date, td.date { display:none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Bar mitsva de Lenny · admin</h1>
+  <p class="sous">Dimanche 7 février 2027 · réponses attendues avant le 25 janvier</p>
+
+  <form class="carte" id="connexion">
+    <input type="password" id="code" placeholder="Code d'accès" autocomplete="current-password">
+    <button class="btn" type="submit">Entrer</button>
+    <p id="err" style="color:#ff6b81;margin-top:10px"></p>
+  </form>
+
+  <section id="contenu" style="display:none">
+    <div class="onglets">
+      <button class="onglet actif" data-o="reponses">Réponses</button>
+      <button class="onglet" data-o="message">Message aux invités</button>
+    </div>
+
+    <div id="o-reponses">
+      <div class="totaux">
+        <div class="tot fort"><b id="t-pers">0</b><span>personnes attendues</span></div>
+        <div class="tot"><b id="t-adu">0</b><span>adultes</span></div>
+        <div class="tot"><b id="t-enf">0</b><span>enfants</span></div>
+        <div class="tot"><b id="t-non">0</b><span>ne viennent pas</span></div>
+      </div>
+      <div class="barre">
+        <button class="filtre actif" data-f="tous">Tous</button>
+        <button class="filtre" data-f="oui">Présents</button>
+        <button class="filtre" data-f="non">Absents</button>
+        <button class="export" id="export">Exporter (Excel)</button>
+      </div>
+      <div class="carte" style="padding:6px 10px; overflow-x:auto">
+        <table>
+          <thead><tr><th>Invité</th><th>Réponse</th><th class="n">Adultes</th><th class="n">Enfants</th><th class="date">Reçue le</th><th></th></tr></thead>
+          <tbody id="liste"></tbody>
+        </table>
+      </div>
+      <p class="sous" style="margin-top:12px;font-size:14px">Si une même personne a répondu deux fois, seule sa dernière réponse compte (les anciennes sont barrées). La page se met à jour toute seule.</p>
+    </div>
+
+    <div id="o-message" style="display:none">
+      <div class="carte">
+        <label class="sous" style="display:block;margin-bottom:8px">À qui ?</label>
+        <select id="cible">
+          <option value="oui">Les invités qui viennent</option>
+          <option value="tous">Tous ceux qui ont répondu</option>
+          <option value="non">Ceux qui ne viennent pas</option>
+        </select>
+        <label class="sous" style="display:block;margin:16px 0 8px">Votre message</label>
+        <textarea id="texte">Bonjour {prénom} ! Petit rappel : la bar mitsva de Lenny, c'est dimanche 7 février. Accueil dès 9 h à la synagogue, 33 rue Céline Robert à Vincennes. On a hâte de vous voir !</textarea>
+        <p class="sous" style="font-size:14px;margin:8px 0 0">{prénom} est remplacé par le prénom de chaque invité.</p>
+        <button class="btn" id="preparer">Préparer les envois WhatsApp</button>
+      </div>
+      <div id="envois"></div>
+    </div>
+  </section>
+</main>
+<script>
+const SUPABASE = 'https://dkjmpccdspvtwcxivwyo.supabase.co';
+const CLE = 'sb_publishable_WVtn8bRL4FqHxlnAcbNMiA_lQz3Qfss';
+const $ = s => document.querySelector(s);
+let code = sessionStorage.getItem('lenny-code') || '';
+let lignes = [], filtre = 'tous';
+const rpc = (f, corps) => fetch(SUPABASE + '/rest/v1/rpc/' + f, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:CLE, Authorization:'Bearer ' + CLE }, body:JSON.stringify(corps) });
+const cleNom = l => ((l.prenom || '') + ' ' + l.nom).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const qui = l => ((l.prenom || '') + ' ' + l.nom).trim();
+function numeroWA(t) {
+  if (!t) return '';
+  let n = t.replace(/[^0-9+]/g, '');
+  if (n.startsWith('+')) return n.slice(1);
+  if (n.startsWith('00')) return n.slice(2);
+  if (n.startsWith('0') && n.length === 10) return '33' + n.slice(1);
+  return n;
+}
+
+async function charger() {
+  const r = await rpc('lenny_liste', { p_code: code });
+  if (!r.ok) { $('#err').textContent = 'Code incorrect.'; sessionStorage.removeItem('lenny-code'); $('#connexion').style.display = ''; $('#contenu').style.display = 'none'; return; }
+  sessionStorage.setItem('lenny-code', code);
+  lignes = await r.json();
+  const vus = new Set();
+  lignes.forEach(l => { const k = cleNom(l); l.doublon = vus.has(k); vus.add(k); });
+  $('#connexion').style.display = 'none'; $('#contenu').style.display = '';
+  afficher();
+}
+function afficher() {
+  const valides = lignes.filter(l => !l.doublon);
+  const oui = valides.filter(l => l.present);
+  const adu = oui.reduce((s,l) => s + l.adultes, 0), enf = oui.reduce((s,l) => s + l.enfants, 0);
+  $('#t-pers').textContent = adu + enf; $('#t-adu').textContent = adu; $('#t-enf').textContent = enf;
+  $('#t-non').textContent = valides.filter(l => !l.present).length;
+  const vis = lignes.filter(l => filtre === 'tous' || (filtre === 'oui') === l.present);
+  $('#liste').innerHTML = vis.length ? vis.map(l => `<tr class="${l.doublon ? 'doublon' : ''}">
+    <td><b>${esc(qui(l))}</b>${l.telephone ? `<div class="tel"><a href="https://wa.me/${numeroWA(l.telephone)}" target="_blank" rel="noopener">${esc(l.telephone)}</a></div>` : ''}${l.message ? `<div class="mot">« ${esc(l.message)} »</div>` : ''}</td>
+    <td class="${l.present ? 'oui' : 'non'}">${l.present ? 'Présent' : 'Absent'}</td>
+    <td class="n">${l.present ? l.adultes : '–'}</td><td class="n">${l.present ? l.enfants : '–'}</td>
+    <td class="date">${new Date(l.cree_le).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}</td>
+    <td><button class="suppr" title="Supprimer" data-id="${l.id}">✕</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="vide">Aucune réponse pour le moment.</td></tr>';
+  document.querySelectorAll('.suppr').forEach(b => b.onclick = async () => {
+    if (!confirm('Supprimer cette réponse ?')) return;
+    await rpc('lenny_supprimer', { p_code: code, p_id: Number(b.dataset.id) }); charger();
+  });
+}
+document.querySelectorAll('.filtre').forEach(b => b.onclick = () => { filtre = b.dataset.f; document.querySelectorAll('.filtre').forEach(x => x.classList.toggle('actif', x === b)); afficher(); });
+document.querySelectorAll('.onglet').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.onglet').forEach(x => x.classList.toggle('actif', x === b));
+  $('#o-reponses').style.display = b.dataset.o === 'reponses' ? '' : 'none';
+  $('#o-message').style.display = b.dataset.o === 'message' ? '' : 'none';
+});
+$('#export').onclick = () => {
+  const rows = [['Prénom','Nom','Téléphone','Réponse','Adultes','Enfants','Message','Reçue le']].concat(lignes.filter(l => !l.doublon).map(l => [l.prenom || '', l.nom, l.telephone || '', l.present ? 'Présent' : 'Absent', l.present ? l.adultes : 0, l.present ? l.enfants : 0, l.message || '', new Date(l.cree_le).toLocaleString('fr-FR')]));
+  const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' })); a.download = 'reponses-bar-mitsva-lenny.csv'; a.click();
+};
+
+$('#preparer').onclick = () => {
+  const cible = $('#cible').value, texte = $('#texte').value.trim();
+  const dest = lignes.filter(l => !l.doublon && l.telephone && (cible === 'tous' || (cible === 'oui') === l.present));
+  const sans = lignes.filter(l => !l.doublon && !l.telephone && (cible === 'tous' || (cible === 'oui') === l.present)).length;
+  if (!texte) { alert('Écrivez d\'abord votre message.'); return; }
+  if (!dest.length) { $('#envois').innerHTML = '<p class="compteur">Aucun invité avec un numéro dans cette liste.</p>'; return; }
+  $('#envois').innerHTML = `<h2>${dest.length} message${dest.length > 1 ? 's' : ''} à envoyer</h2>
+    <p class="sous" style="margin-bottom:0">Appuyez sur chaque bouton vert : WhatsApp s'ouvre avec le message déjà écrit, il ne reste qu'à appuyer sur Envoyer.${sans ? ` (${sans} invité${sans > 1 ? 's' : ''} sans numéro.)` : ''}</p>
+    <div class="dest">${dest.map((l, i) => {
+      const msg = texte.replace(/\{pr[ée]nom\}/gi, l.prenom || l.nom);
+      return `<div class="dest-ligne" id="d${i}"><span><b>${esc(qui(l))}</b><br><span class="tel">${esc(l.telephone)}</span></span>
+        <a class="wa" href="https://wa.me/${numeroWA(l.telephone)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" onclick="document.getElementById('d${i}').classList.add('fait')">Envoyer ✓</a></div>`;
+    }).join('')}</div>
+    <div class="ligne-btns"><button id="copier">Copier tous les numéros</button></div>`;
+  $('#copier').onclick = async () => { await navigator.clipboard.writeText(dest.map(l => l.telephone).join('\n')); $('#copier').textContent = 'Numéros copiés ✓'; };
+};
+
+$('#connexion').onsubmit = e => { e.preventDefault(); code = $('#code').value.trim().toUpperCase(); $('#err').textContent = ''; charger(); };
+if (code) charger();
+setInterval(() => { if ($('#contenu').style.display === '' && $('#o-reponses').style.display === '') charger(); }, 30000);
+</script>
+</body>
+</html>

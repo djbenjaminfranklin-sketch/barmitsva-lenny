@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bar Mitsva de Lenny Menahem · 7 février 2027</title>
+<meta name="description" content="Dimanche 7 février 2027 · Synagogue de Vincennes. Merci de confirmer votre présence avant le 25 janvier 2027.">
+<meta property="og:title" content="Bar Mitsva de Lenny Menahem 👑">
+<meta property="og:description" content="Dimanche 7 février 2027 · Synagogue de Vincennes. Confirmez votre présence en un clic.">
+<meta property="og:image" content="apercu.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --fond:#0b0b0c; --carte:#16161a; --ligne:#2a2a30; --texte:#f2f2f2; --doux:#a9a9b2; --neon:#f4ff3a; --erreur:#ff6b81; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--fond); }
+  body { font-family:'Jost',system-ui,sans-serif; color:var(--texte); background:var(--fond); min-height:100vh; }
+  .page { max-width:560px; margin:0 auto; padding:0 0 60px; }
+
+  .affiche { position:relative; }
+  .affiche img { display:block; width:100%; height:auto; }
+  .affiche::after { content:""; position:absolute; left:0; right:0; bottom:0; height:120px; background:linear-gradient(transparent, var(--fond)); }
+
+  .bloc { padding:0 22px; margin-top:-10px; position:relative; z-index:2; }
+  .intro { font-family:'Cormorant Garamond',serif; font-size:27px; line-height:1.3; text-align:center; font-weight:500; }
+  .intro b { font-weight:600; }
+  .trait { width:120px; height:2px; margin:22px auto; border-radius:2px; background:var(--neon); box-shadow:0 0 12px var(--neon), 0 0 3px var(--neon); }
+  .question { text-align:center; font-size:21px; font-weight:500; letter-spacing:.02em; margin-bottom:18px; }
+
+  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:20px; padding:22px 20px; }
+  label.titre { display:block; font-size:14px; letter-spacing:.12em; text-transform:uppercase; color:var(--doux); margin-bottom:8px; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .aide { font-size:13px; color:var(--doux); margin-top:6px; }
+  input[type=text], input[type=tel], textarea { width:100%; font:inherit; font-size:17px; color:var(--texte); background:#0f0f12; border:1px solid var(--ligne); border-radius:12px; padding:14px 14px; outline:none; }
+  input[type=text]:focus, input[type=tel]:focus, textarea:focus { border-color:#77777f; }
+  textarea { resize:vertical; min-height:70px; }
+
+  .choix { display:grid; gap:12px; margin-top:20px; }
+  .btn-choix { font:inherit; font-size:17px; font-weight:500; color:var(--texte); background:#0f0f12; border:1.5px solid var(--ligne); border-radius:14px; padding:16px 14px; cursor:pointer; text-align:center; transition:.15s; }
+  .btn-choix.actif.oui { border-color:var(--neon); box-shadow:0 0 0 1px var(--neon) inset, 0 0 18px rgba(244,255,58,.18); }
+  .btn-choix.actif.non { border-color:#9a9aa3; background:#1d1d22; }
+
+  .compteurs { display:none; margin-top:18px; gap:12px; }
+  .compteurs.visible { display:grid; }
+  .ligne-cpt { display:flex; align-items:center; justify-content:space-between; background:#0f0f12; border:1px solid var(--ligne); border-radius:14px; padding:12px 14px; }
+  .ligne-cpt .nom-cpt { font-size:18px; font-weight:500; }
+  .ligne-cpt .nom-cpt small { display:block; font-size:13px; color:var(--doux); font-weight:400; }
+  .cpt { display:flex; align-items:center; gap:14px; }
+  .cpt button { width:46px; height:46px; border-radius:50%; border:1.5px solid #3a3a42; background:#1b1b20; color:var(--texte); font-size:26px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .cpt button.plus { border-color:var(--neon); color:var(--neon); }
+  .cpt button:active { transform:scale(.92); }
+  .cpt output { min-width:28px; text-align:center; font-size:26px; font-weight:600; }
+
+  .message { display:none; margin-top:18px; }
+  .message.visible { display:block; }
+
+  .envoyer { width:100%; margin-top:22px; font:inherit; font-size:18px; font-weight:600; letter-spacing:.02em; color:#0b0b0c; background:var(--neon); border:none; border-radius:14px; padding:17px; cursor:pointer; box-shadow:0 0 22px rgba(244,255,58,.35); }
+  .envoyer:disabled { opacity:.35; box-shadow:none; cursor:default; }
+  .erreur { color:var(--erreur); text-align:center; margin-top:12px; font-size:15px; min-height:1px; }
+
+  .merci { display:none; text-align:center; }
+  .merci.visible { display:block; }
+  .merci h2 { font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:600; margin-bottom:10px; }
+  .merci p { color:var(--doux); font-size:17px; line-height:1.5; }
+  .liens { display:grid; gap:10px; margin-top:22px; }
+  .liens a, .liens button { display:block; font:inherit; font-size:16px; font-weight:500; text-decoration:none; color:var(--texte); background:#0f0f12; border:1px solid var(--ligne); border-radius:12px; padding:14px; cursor:pointer; }
+
+  .infos { margin-top:26px; text-align:center; color:var(--doux); font-size:15px; line-height:1.6; }
+  .infos a { color:var(--texte); }
+  .limite { margin-top:8px; color:var(--texte); font-weight:500; }
+  .mur { margin-top:34px; }
+  .mur h3 { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:600; text-align:center; }
+  .mur .trait { margin:14px auto 20px; }
+  .mots { columns:2 220px; column-gap:12px; }
+  .mot-carte { break-inside:avoid; margin:0 0 12px; background:var(--carte); border:1px solid var(--ligne); border-radius:16px; padding:16px 16px 12px; }
+  .mot-carte p { font-family:'Cormorant Garamond',serif; font-size:21px; line-height:1.3; }
+  .mot-carte span { display:block; margin-top:8px; font-size:14px; color:var(--neon); letter-spacing:.04em; }
+  .mot-carte.nouveau { border-color:var(--neon); }
+  .mur-vide { text-align:center; color:var(--doux); }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="affiche"><img src="invitation.jpg" alt="Invitation à la bar mitsva de Lenny Menahem, dimanche 7 février 2027, synagogue de Vincennes" width="1200" height="1800"></div>
+
+  <section class="bloc">
+    <p class="intro">Nous serions très heureux de vous compter parmi nous pour célébrer la bar mitsva de <b>Lenny</b>.</p>
+    <div class="trait"></div>
+
+    <form id="formulaire" class="carte" novalidate>
+      <p class="question">Serez-vous présents ?</p>
+
+      <div class="deux">
+        <div><label class="titre" for="prenom">Prénom</label>
+        <input type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="80" required></div>
+        <div><label class="titre" for="nom">Nom</label>
+        <input type="text" id="nom" name="nom" autocomplete="family-name" maxlength="120" required></div>
+      </div>
+      <label class="titre" for="tel" style="margin-top:14px">Téléphone (WhatsApp)</label>
+      <input type="tel" id="tel" name="tel" placeholder="06 12 34 56 78" autocomplete="tel" maxlength="30" inputmode="tel">
+      <p class="aide">Pour vous envoyer les dernières infos pratiques.</p>
+
+      <div class="choix">
+        <button type="button" class="btn-choix oui" data-present="1">Oui, nous serons présents</button>
+        <button type="button" class="btn-choix non" data-present="0">Malheureusement, nous ne pourrons pas être présents</button>
+      </div>
+
+      <div class="compteurs" id="compteurs">
+        <div class="ligne-cpt">
+          <span class="nom-cpt">Adultes</span>
+          <div class="cpt" data-cpt="adultes"><button type="button" class="moins" aria-label="Un adulte de moins">−</button><output id="adultes">1</output><button type="button" class="plus" aria-label="Un adulte de plus">+</button></div>
+        </div>
+        <div class="ligne-cpt">
+          <span class="nom-cpt">Enfants<small>moins de 13 ans</small></span>
+          <div class="cpt" data-cpt="enfants"><button type="button" class="moins" aria-label="Un enfant de moins">−</button><output id="enfants">0</output><button type="button" class="plus" aria-label="Un enfant de plus">+</button></div>
+        </div>
+      </div>
+
+      <div class="message" id="bloc-message">
+        <label class="titre" for="message">Un petit mot pour Lenny (facultatif)</label>
+        <textarea id="message" maxlength="600" placeholder="Mazal tov !"></textarea>
+      </div>
+
+      <button type="submit" class="envoyer" id="envoyer" disabled>Envoyer ma réponse</button>
+      <p class="erreur" id="erreur"></p>
+    </form>
+
+    <div class="carte merci" id="merci">
+      <h2 id="merci-titre">Merci !</h2>
+      <p id="merci-texte"></p>
+      <div class="liens" id="liens-oui">
+        <button type="button" id="calendrier">📅 Ajouter à mon calendrier</button>
+        <a href="https://maps.google.com/?q=33+rue+C%C3%A9line+Robert+94300+Vincennes" target="_blank" rel="noopener">📍 Itinéraire vers la synagogue</a>
+      </div>
+      <div class="liens"><button type="button" id="modifier">Modifier ma réponse</button></div>
+    </div>
+
+    <section class="mur" id="mur">
+      <h3>Les petits mots pour Lenny</h3>
+      <div class="trait"></div>
+      <div class="mots" id="mots"><p class="mur-vide">Soyez le premier à laisser un mot !</p></div>
+    </section>
+
+    <div class="infos">
+      Dimanche 7 février 2027<br>
+      Accueil dès 9 h · Cérémonie à 9 h 30 précises · Brunch festif à 11 h<br>
+      <a href="https://maps.google.com/?q=33+rue+C%C3%A9line+Robert+94300+Vincennes" target="_blank" rel="noopener">33 rue Céline Robert, 94300 Vincennes</a>
+      <div class="limite">Réponse avant le 25 janvier 2027</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SUPABASE = 'https://dkjmpccdspvtwcxivwyo.supabase.co';
+const CLE = 'sb_publishable_WVtn8bRL4FqHxlnAcbNMiA_lQz3Qfss';
+const $ = s => document.querySelector(s);
+const etat = { present: null, adultes: 1, enfants: 0 };
+
+function majBouton() {
+  const ok = $('#prenom').value.trim().length > 0 && $('#nom').value.trim().length > 0 && $('#tel').value.replace(/[^0-9]/g,'').length >= 8 && etat.present !== null && (!etat.present || etat.adultes + etat.enfants > 0);
+  $('#envoyer').disabled = !ok;
+}
+document.querySelectorAll('.btn-choix').forEach(b => b.addEventListener('click', () => {
+  etat.present = b.dataset.present === '1';
+  document.querySelectorAll('.btn-choix').forEach(x => x.classList.toggle('actif', x === b));
+  $('#compteurs').classList.toggle('visible', etat.present);
+  $('#bloc-message').classList.add('visible');
+  majBouton();
+}));
+document.querySelectorAll('.cpt').forEach(c => {
+  const cle = c.dataset.cpt;
+  c.querySelector('.plus').addEventListener('click', () => { etat[cle] = Math.min(30, etat[cle] + 1); $('#' + cle).textContent = etat[cle]; majBouton(); });
+  c.querySelector('.moins').addEventListener('click', () => { etat[cle] = Math.max(0, etat[cle] - 1); $('#' + cle).textContent = etat[cle]; majBouton(); });
+});
+['#prenom','#nom','#tel'].forEach(id => $(id).addEventListener('input', majBouton));
+
+$('#formulaire').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('#envoyer').disabled) return;
+  $('#envoyer').disabled = true; $('#envoyer').textContent = 'Envoi…'; $('#erreur').textContent = '';
+  const nom = $('#nom').value.trim(), prenom = $('#prenom').value.trim(), tel = $('#tel').value.trim();
+  try {
+    const r = await fetch(SUPABASE + '/rest/v1/rpc/lenny_repondre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CLE, Authorization: 'Bearer ' + CLE },
+      body: JSON.stringify({ p_prenom: prenom, p_nom: nom, p_telephone: tel, p_present: etat.present, p_adultes: etat.adultes, p_enfants: etat.enfants, p_message: $('#message').value })
+    });
+    if (!r.ok) throw new Error(await r.text());
+    localStorage.setItem('lenny-reponse', JSON.stringify({ prenom, nom, tel, ...etat }));
+    afficherMerci(nom); chargerMots();
+  } catch (err) {
+    $('#erreur').textContent = "Oups, la réponse n'est pas partie. Vérifiez votre connexion et réessayez.";
+    $('#envoyer').disabled = false;
+  }
+  $('#envoyer').textContent = 'Envoyer ma réponse';
+});
+
+function afficherMerci(nom) {
+  $('#formulaire').style.display = 'none';
+  $('#merci').classList.add('visible');
+  if (etat.present) {
+    const parts = [];
+    if (etat.adultes) parts.push(etat.adultes + (etat.adultes > 1 ? ' adultes' : ' adulte'));
+    if (etat.enfants) parts.push(etat.enfants + (etat.enfants > 1 ? ' enfants' : ' enfant'));
+    $('#merci-titre').textContent = 'Merci, à très vite !';
+    $('#merci-texte').textContent = 'Votre présence est bien notée (' + parts.join(' et ') + '). Lenny et sa famille ont hâte de vous retrouver le 7 février.';
+    $('#liens-oui').style.display = '';
+  } else {
+    $('#merci-titre').textContent = 'Merci pour votre réponse';
+    $('#merci-texte').textContent = 'Vous allez nous manquer ! Merci de nous avoir prévenus.';
+    $('#liens-oui').style.display = 'none';
+  }
+  window.scrollTo({ top: $('#merci').offsetTop - 30, behavior: 'smooth' });
+}
+$('#modifier').addEventListener('click', () => {
+  $('#merci').classList.remove('visible');
+  $('#formulaire').style.display = '';
+  $('#envoyer').disabled = false;
+});
+
+$('#calendrier').addEventListener('click', () => {
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bar mitsva Lenny//FR','BEGIN:VEVENT',
+    'UID:barmitsva-lenny-20270207@invitation','DTSTAMP:20261225T000000Z',
+    'DTSTART;TZID=Europe/Paris:20270207T090000','DTEND;TZID=Europe/Paris:20270207T150000',
+    'SUMMARY:Bar mitsva de Lenny Menahem',
+    'LOCATION:Synagogue de Vincennes\\, 33 rue Céline Robert\\, 94300 Vincennes',
+    'DESCRIPTION:Accueil dès 9 h · Cérémonie à 9 h 30 précises · Brunch festif à 11 h',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = 'bar-mitsva-lenny.ics'; a.click();
+});
+
+// Une réponse déjà envoyée depuis ce téléphone : on la reprend
+try {
+  const d = JSON.parse(localStorage.getItem('lenny-reponse') || 'null');
+  if (d) {
+    Object.assign(etat, { present: d.present, adultes: d.adultes, enfants: d.enfants });
+    $('#nom').value = d.nom; $('#prenom').value = d.prenom || ''; $('#tel').value = d.tel || ''; $('#adultes').textContent = d.adultes; $('#enfants').textContent = d.enfants;
+    document.querySelectorAll('.btn-choix').forEach(x => x.classList.toggle('actif', (x.dataset.present === '1') === d.present));
+    $('#compteurs').classList.toggle('visible', d.present); $('#bloc-message').classList.add('visible');
+    afficherMerci(d.nom);
+  }
+} catch (e) {}
+
+async function chargerMots() {
+  try {
+    const r = await fetch(SUPABASE + '/rest/v1/rpc/lenny_mots', { method:'POST', headers:{ 'Content-Type':'application/json', apikey:CLE, Authorization:'Bearer ' + CLE }, body:'{}' });
+    const mots = await r.json();
+    if (!Array.isArray(mots) || !mots.length) return;
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    $('#mots').innerHTML = mots.map(m => `<div class="mot-carte"><p>${esc(m.message)}</p><span>${esc(m.auteur)}</span></div>`).join('');
+  } catch (e) {}
+}
+chargerMots();
+setInterval(chargerMots, 60000);
+</script>
+</body>
+</html>
