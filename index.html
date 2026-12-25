@@ -38,12 +38,12 @@
   input[type=text]:focus, input[type=tel]:focus, textarea:focus { border-color:#77777f; }
   textarea { resize:vertical; min-height:70px; }
 
-  .choix { display:grid; gap:12px; margin-top:20px; }
+  .choix { display:grid; gap:12px; margin-top:18px; }
   .btn-choix { font:inherit; font-size:17px; font-weight:500; color:var(--texte); background:#0f0f12; border:1.5px solid var(--ligne); border-radius:14px; padding:16px 14px; cursor:pointer; text-align:center; transition:.15s; }
   .btn-choix.actif.oui { border-color:var(--neon); box-shadow:0 0 0 1px var(--neon) inset, 0 0 18px rgba(244,255,58,.18); }
   .btn-choix.actif.non { border-color:#9a9aa3; background:#1d1d22; }
 
-  .compteurs { display:none; margin-top:18px; gap:12px; }
+  .compteurs { display:none; margin-top:0; gap:12px; transition:opacity .2s; }
   .compteurs.visible { display:grid; }
   .ligne-cpt { display:flex; align-items:center; justify-content:space-between; background:#0f0f12; border:1px solid var(--ligne); border-radius:14px; padding:12px 14px; }
   .ligne-cpt .nom-cpt { font-size:18px; font-weight:500; }
@@ -103,12 +103,8 @@
       <input type="tel" id="tel" name="tel" placeholder="06 12 34 56 78" autocomplete="tel" maxlength="30" inputmode="tel">
       <p class="aide">Pour vous envoyer les dernières infos pratiques.</p>
 
-      <div class="choix">
-        <button type="button" class="btn-choix oui" data-present="1">Oui, nous serons présents</button>
-        <button type="button" class="btn-choix non" data-present="0">Malheureusement, nous ne pourrons pas être présents</button>
-      </div>
-
-      <div class="compteurs" id="compteurs">
+      <p class="question" style="font-size:18px;margin:22px 0 10px">Combien serez-vous ?</p>
+      <div class="compteurs visible" id="compteurs">
         <div class="ligne-cpt">
           <span class="nom-cpt">Adultes</span>
           <div class="cpt" data-cpt="adultes"><button type="button" class="moins" aria-label="Un adulte de moins">−</button><output id="adultes">1</output><button type="button" class="plus" aria-label="Un adulte de plus">+</button></div>
@@ -117,6 +113,11 @@
           <span class="nom-cpt">Enfants<small>moins de 13 ans</small></span>
           <div class="cpt" data-cpt="enfants"><button type="button" class="moins" aria-label="Un enfant de moins">−</button><output id="enfants">0</output><button type="button" class="plus" aria-label="Un enfant de plus">+</button></div>
         </div>
+      </div>
+
+      <div class="choix">
+        <button type="button" class="btn-choix oui" data-present="1">Oui, nous serons présents</button>
+        <button type="button" class="btn-choix non" data-present="0">Malheureusement, nous ne pourrons pas être présents</button>
       </div>
 
       <div class="message" id="bloc-message">
@@ -166,13 +167,13 @@ function majBouton() {
 document.querySelectorAll('.btn-choix').forEach(b => b.addEventListener('click', () => {
   etat.present = b.dataset.present === '1';
   document.querySelectorAll('.btn-choix').forEach(x => x.classList.toggle('actif', x === b));
-  $('#compteurs').classList.toggle('visible', etat.present);
+  $('#compteurs').style.opacity = etat.present ? '1' : '.35';
   $('#bloc-message').classList.add('visible');
   majBouton();
 }));
 document.querySelectorAll('.cpt').forEach(c => {
   const cle = c.dataset.cpt;
-  c.querySelector('.plus').addEventListener('click', () => { etat[cle] = Math.min(30, etat[cle] + 1); $('#' + cle).textContent = etat[cle]; majBouton(); });
+  c.querySelector('.plus').addEventListener('click', () => { if (etat.present !== true) document.querySelector('.btn-choix.oui').click(); etat[cle] = Math.min(30, etat[cle] + 1); $('#' + cle).textContent = etat[cle]; majBouton(); });
   c.querySelector('.moins').addEventListener('click', () => { etat[cle] = Math.max(0, etat[cle] - 1); $('#' + cle).textContent = etat[cle]; majBouton(); });
 });
 ['#prenom','#nom','#tel'].forEach(id => $(id).addEventListener('input', majBouton));
@@ -241,7 +242,7 @@ try {
     Object.assign(etat, { present: d.present, adultes: d.adultes, enfants: d.enfants });
     $('#nom').value = d.nom; $('#prenom').value = d.prenom || ''; $('#tel').value = d.tel || ''; $('#adultes').textContent = d.adultes; $('#enfants').textContent = d.enfants;
     document.querySelectorAll('.btn-choix').forEach(x => x.classList.toggle('actif', (x.dataset.present === '1') === d.present));
-    $('#compteurs').classList.toggle('visible', d.present); $('#bloc-message').classList.add('visible');
+    $('#compteurs').style.opacity = d.present ? '1' : '.35'; $('#bloc-message').classList.add('visible');
     afficherMerci(d.nom);
   }
 } catch (e) {}
